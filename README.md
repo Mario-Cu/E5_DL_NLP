@@ -103,13 +103,11 @@ Each bar covers 13 cases, two of them run three times. The last version costs, o
 
 ## Where things are
 
-| | |
-|---|---|
-| [`asr_asistente/`](asr_asistente) | The assistant: data rules, tools, verifier, MCP server and the three agents |
-| [`evaluacion/`](evaluacion) | The cases, frozen with a SHA-256, and the code that runs and scores them |
-| [`resultados/`](resultados) | Every run, with its trace. Folders starting with `integracion` use a simulated model and do not count |
-| [`resultados/trazas_comentadas.md`](resultados/trazas_comentadas.md) | Three runs explained step by step |
-| [`memoria/memoria.pdf`](memoria/memoria.pdf) | The full report |
-| [`docs/entrega.md`](docs/entrega.md) | Versions, limits and how to reproduce each result |
+- [`asr_asistente/`](asr_asistente): the assistant: data rules, tools, verifier, MCP server and the three agents.
+- [`evaluacion/`](evaluacion): the cases, frozen with a SHA-256, and the code that runs and scores them.
+- [`resultados/`](resultados): every run, with its trace. Folders starting with `integracion` use a simulated model and do not count.
+- [`resultados/trazas_comentadas.md`](resultados/trazas_comentadas.md): three runs explained step by step.
+- [`memoria/memoria.pdf`](memoria/memoria.pdf): the full report.
+- [`docs/entrega.md`](docs/entrega.md): versions, limits and how to reproduce each result.
 
 The code and the documents are in Spanish. This was coursework for the Deep Learning for NLP module of my master's in computer engineering at the University of Valladolid.
