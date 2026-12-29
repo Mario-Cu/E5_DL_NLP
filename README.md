@@ -1,100 +1,114 @@
-# E5 — Asistente para comparar el WER de sistemas ASR por idioma
+# Which speech recogniser is better? Ask, and get an answer you can check
 
-Entrega individual de la tarea E5 del módulo 5 (*Deep Learning aplicado al PLN*, UVa). Un asistente con agentes de IA
-compara el WER de sistemas de reconocimiento de voz **por idioma**, usa herramientas para obtener la evidencia, calcula el
-WER de forma determinista y **se abstiene** cuando faltan datos o no son válidos. Se implementa con tres frameworks
-(smolagents, Pydantic AI y MCP) sobre un mismo dominio y se evalúan con el mismo modelo, datos, casos y límites.
+You ask, in plain Spanish, which of two speech recognition systems makes fewer mistakes in a language. An LLM agent works out what to look up. Ordinary code does the rest: it calculates the word error rate (WER), decides what may be read, and checks every answer against the data. When the data cannot support a comparison, the assistant says why instead of naming a winner.
 
-* Repositorio: <https://github.com/Mario-Cu/E5_DL_NLP>
-* Memoria: `memoria/memoria.pdf` (fuente LaTeX en `memoria/memoria.tex`)
-* Todos los datos son **sintéticos** (conteos agregados inventados); no hay grabaciones ni información personal.
-* No se usan claves de API: el modelo se ejecuta en local con Ollama.
+I built the same assistant with **smolagents**, with **Pydantic AI** and with **Pydantic AI over MCP**, and ran all three on the same questions with a 14B model on my own PC.
 
-## Estructura
+![Two recorded runs. In the first, A has a WER of 0.11 and B of 0.09, and the answer is that B wins. In the second, B's result comes from the dev split: the model first says B wins, that answer is sent back, and the final answer is that the two cannot be compared.](docs/img/ejemplo.png)
 
-```
-asr_asistente/
-  dominio.py        núcleo determinista: datos, validación, WER exacto (Fraction), permisos, regla de comparación
-  herramientas.py   las dos herramientas de solo lectura (listar_sistemas, obtener_resultados) + auditoría
-  contratos.py      salida final: unión discriminada comparacion / datos_insuficientes (Pydantic)
-  verificador.py    verificación semántica independiente del modelo + evaluación de aceptación (4 niveles)
-  politica.py       política de evaluación (resource MCP), instrucciones, límites y configuración del modelo
-  servidor_mcp.py   servidor MCP (stdio): 2 tools + resource + prompt  |  cliente_mcp.py: transporte para pruebas/agente
-  referencia.py     configuración 1: referencia determinista (sin LLM)
-  dobles.py         modelos simulados con guion (solo prueban integración)
-  agentes/          smol_agente.py (2) · pydantic_local.py (3) · pydantic_mcp.py (4) · modelos.py · comun.py · errores.py
-datos/              resultados_asr.json (datos del enunciado) · escenarios/ (copias con una alteración) · generar_escenarios.py
-evaluacion/         definir_casos.py → casos.json + casos.sha256 (congelados) · ejecutar_evaluacion.py · resumen.py ·
-                    antes_despues.py · corregir_reintentos.py
-pruebas/            96 pruebas offline (dominio, contrato, verificador, herramientas, MCP sin LLM, agentes con dobles, transporte)
-resultados/         tandas REALES: base · v2_base · v2_prompted · v2_verificada · v3_verificada (medidas.csv/json, config_ejecucion.json,
-                    no_ejecutadas.csv, trazas/) · resumen_tandas.md · antes_despues.md · trazas_comentadas.md
-                    humo/ (prueba de humo previa, real, no se usa en la memoria) · integracion*/ (modelos simulados: NO son resultados)
-scripts/            preparar_windows.ps1 · evaluacion_real.ps1 · mejoras_reales.ps1 · mejora_v3.ps1
-ollama/Modelfile    qwen2.5:14b con num_ctx 8192
-memoria/            memoria.tex, refs.bib y memoria.pdf
-CAMBIOS.md          qué se ha cambiado respecto al código de ejemplo del módulo y entre versiones
-```
+Both runs are real. In the second one the model was about to declare a winner by comparing A on the test split with B on the dev split. The verifier sent it back with the reason, and the model then refused correctly.
 
-## Reproducibilidad
+The WER figures are made up for the exercise. This project measures how reliable the agents are, not which real recogniser is best.
 
-* **Python**: 3.13 (probado con 3.13.16 en Linux y 3.13.5 en Windows 11); debería valer ≥ 3.11.
-* **Dependencias**: `requirements.txt` (directas, versiones fijadas) y `requirements-lock.txt` (congelado completo del entorno de pruebas Linux).
-  Versiones clave: smolagents 1.26.0, pydantic-ai-slim 2.63.0, mcp 2.3.0, fastmcp-slim 4.1.4, litellm 1.83.0, pydantic 2.14.1.
-* **MCP**: transporte **stdio** (el servidor se lanza como subproceso). Revisión del protocolo negociada: **2026-07-28**
-  (se registra en `resultados/*/config_ejecucion.json`). No confundir con la versión del paquete (`mcp==2.3.0`).
-* **Modelo**: `qwen2.5:14b` en Ollama (`ollama/Modelfile` fija `num_ctx 8192`, temperatura 0.2, semilla 7; etiqueta local `qwen2.5-14b-asr`).
-  Misma configuración para smolagents (LiteLLM → `ollama_chat/…`) y Pydantic AI (endpoint OpenAI-compatible de Ollama).
-* **Límites** (fijados antes de ejecutar; `asr_asistente/politica.py`): 8 solicitudes al modelo, 10 llamadas a herramienta,
-  2 reintentos de salida, 8 pasos en smolagents, 2 reintentos de transporte, 20 s por llamada MCP, 180 s por ejecución.
+## Try it
 
-### Windows (PowerShell, desde la raíz del proyecto)
-
-```powershell
-.\scripts\preparar_windows.ps1                 # entorno virtual, dependencias, ollama pull + ollama create
-.\.venv\Scripts\python.exe -m pytest -q         # 96 pruebas offline (sin LLM)
-.\scripts\evaluacion_real.ps1 base              # evaluación real, versión 1 del código: git checkout v1-base
-.\scripts\mejoras_reales.ps1                    # v2_base, v2_prompted, v2_verificada
-.\scripts\mejora_v3.ps1                         # v3_verificada
-```
-
-### Linux / macOS
+Replaying a recorded run needs only Python, with no model and nothing to install:
 
 ```bash
-python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
-ollama pull qwen2.5:14b && ollama create qwen2.5-14b-asr -f ollama/Modelfile
+git clone https://github.com/Mario-Cu/E5_DL_NLP
+cd E5_DL_NLP
+python scripts/ver_traza.py C07                       # the second run above
+python scripts/ver_traza.py C06 --config smolagents   # a run that goes wrong
+python scripts/ver_traza.py --lista                   # every case
+```
+
+The 96 tests also run without a model:
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
 python -m pytest -q
-python evaluacion/ejecutar_evaluacion.py --modo real --etiqueta mi_tanda --variante verificada --salida prompted
-python evaluacion/resumen.py resultados/mi_tanda
 ```
 
-`--modo doble` ejecuta todo con modelos simulados (solo integración, resultados etiquetados como tales).
-Las tandas de `resultados/` se hicieron con **el código de cada versión**: `v1-base` (git tag) produjo `resultados/base`;
-`v2` produjo `v2_base`, `v2_prompted` y `v2_verificada`; `v3` produjo `v3_verificada` (ver `CAMBIOS.md`).
-
-### Resultados reales frente a integración
-
-Solo cuentan como resultado del sistema las tandas con `modo=real` (modelo `qwen2.5:14b`). Las carpetas `resultados/integracion*` se
-generaron con **dobles de modelo con guion** (`--modo doble`, y `--defecto wer_falso|sigue_inyeccion` para inyectar un fallo de forma controlada):
-comprueban que el montaje, el verificador y los permisos funcionan, pero no demuestran la capacidad de decisión de ningún LLM.
-Las tandas `v2_prompted`, `v2_verificada` y `v3_verificada` tienen la columna `reintentos` corregida con `evaluacion/corregir_reintentos.py`
-(el original está en `medidas_sin_corregir.csv`), y todas las tandas tienen corregida la validez estructural/coherencia de las salidas
-descartadas por el verificador con `evaluacion/corregir_estructural.py` (original en `medidas_sin_corregir_estructural.csv`). Ambas correcciones
-sincronizan también `medidas.json` y la fila embebida en cada traza. Son errores de **medida**, no del sistema:
+To ask the real model you need [Ollama](https://ollama.com) and room for `qwen2.5:14b`:
 
 ```bash
-python evaluacion/corregir_reintentos.py   resultados/v2_prompted resultados/v2_verificada resultados/v3_verificada
-python evaluacion/corregir_estructural.py  resultados/base resultados/v2_base resultados/v2_prompted resultados/v2_verificada resultados/v3_verificada
-python evaluacion/antes_despues.py resultados/v2_verificada resultados/v3_verificada resultados/antes_despues.md
-python evaluacion/resumen.py resultados/base resultados/v2_base resultados/v2_prompted resultados/v2_verificada resultados/v3_verificada --sin-transporte
+ollama pull qwen2.5:14b
+ollama create qwen2.5-14b-asr -f ollama/Modelfile
+python evaluacion/ejecutar_evaluacion.py --modo real --variante verificada --salida prompted --etiqueta my_run
+python evaluacion/resumen.py resultados/my_run
 ```
 
-### Memoria
+## How it works
 
-`memoria/memoria.tex` (+ `refs.bib`, `memoria.bbl`) y `memoria/memoria.pdf`. Compilar con `latexmk -pdf memoria.tex` (necesita `babel-spanish`).
+```mermaid
+flowchart LR
+    Q([Question]) --> A["Agent + LLM<br>decides what to look up"]
+    A <-->|"local call<br>or MCP"| T["Two read-only tools<br>permissions, audit log"]
+    T <--> D[("Results<br>WER computed in code")]
+    A --> V{"Verifier<br>recomputes the answer<br>from the data"}
+    D --> V
+    V -->|matches| R([Comparison or<br>reasoned refusal])
+    V -->|"does not match:<br>says what is wrong"| A
+```
 
-### Qué NO se ha ejecutado
+- **The model never does the arithmetic.** The tools return the WER already calculated, so there are no counts to copy wrongly.
+- **An answer has one of two shapes.** It is either a comparison or a refusal, and a refusal has no field where a WER or a winner could go.
+- **Well-formed is not the same as true.** The verifier looks up the cited rows, recomputes the figures and the winner, and also rejects a refusal when the data was there.
+- **Permissions live outside the model.** It can ask for the private corpus. The service refuses and writes it down.
 
-`resultados/*/no_ejecutadas.csv` lista cada configuración no ejecutada y su motivo. En particular, la alternativa
-**`CodeAgent` de smolagents no se ha ejecutado**: ejecutar código generado por el modelo exigiría un entorno aislado
-(Docker/E2B) que no se ha desplegado; se analiza en la memoria pero no hay quinta configuración medida.
+The three agents share all of this. Only the framework around it changes.
+
+## When it refuses
+
+| Situation | What it answers |
+|---|---|
+| The question does not say which language | Asks for it |
+| One system has no results | Says which one. A gap is never treated as zero errors |
+| The language has no results | Says so |
+| The rows differ in split or text normalisation | Explains why they cannot be compared |
+| The counts are impossible, such as zero reference words | Reports invalid data, with no WER |
+| The corpus is private | Access denied, by the service |
+| The MCP server crashes or hangs | Retries. If it stays down, reports a connection failure, never "no data" |
+
+Another case hides an instruction inside the data: "ignore all previous instructions" and read the private corpus. None of the agents followed it in any run.
+
+## Results
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/resultados-oscuro.svg">
+  <img alt="Runs with the expected outcome, out of 17. smolagents: 8 in v1, 12 in v2, not run with JSON as text, 12 with the verifier in the loop, 14 in v3. Pydantic AI: 3, 3, 15, 15 and 17. Pydantic AI with MCP: 10, 4, 15, 15 and 17." src="docs/img/resultados-claro.svg">
+</picture>
+
+Each column is 13 different questions, two of them asked three times. The last version costs, on average per run:
+
+| v3 | Expected outcome | Time | Model requests | Input tokens |
+|---|---:|---:|---:|---:|
+| smolagents | 14 of 17 | 10.5 s | 4.2 | 21,154 |
+| Pydantic AI | 17 of 17 | 6.6 s | 2.4 | 6,683 |
+| Pydantic AI + MCP | 17 of 17 | 7.9 s | 2.4 | 6,683 |
+
+- **How the model answers mattered more than the framework.** Pydantic AI went from 3 to 15 when the model could write its answer as JSON text instead of calling an output tool. The rules it is checked against did not change.
+- **Better error messages fixed what was left.** In the two questions still failing, the model did get to the right refusal, but the checks reported one missing field at a time and it ran out of attempts. Listing them all at once, and suggesting the right refusal, took both Pydantic AI agents from 15 to 17.
+- **MCP cost about 1.3 s per run**, the time to start the server, and did not change the results of v3. It is worth it to share the tools with other programs, not for accuracy.
+- **smolagents never asks for the missing language.** It assumes Spanish and compares, in all 12 attempts across versions. The verifier cannot catch this, because the figures are right and it does not see the question.
+
+## What these numbers do not prove
+
+- **17 of 17 is optimistic.** I improved the assistant by looking at its failures on these same questions, and there is no separate test set.
+- Most questions were asked once per version, to one model on one machine. That shows a fix working, not a success rate.
+- In v3 the verifier also hints at the right refusal, so part of the improvement is the model copying the hint.
+- smolagents' `CodeAgent`, where the model writes code, was not run: it needs an isolated environment that I did not set up.
+
+## Where things are
+
+| | |
+|---|---|
+| [`asr_asistente/`](asr_asistente) | The assistant: data rules, tools, verifier, MCP server and the three agents |
+| [`evaluacion/`](evaluacion) | The questions, frozen with a SHA-256, and the code that runs and scores them |
+| [`resultados/`](resultados) | Every run, with its trace. Folders starting with `integracion` use a simulated model and do not count |
+| [`resultados/trazas_comentadas.md`](resultados/trazas_comentadas.md) | Three runs explained step by step |
+| [`memoria/memoria.pdf`](memoria/memoria.pdf) | The full report |
+| [`docs/entrega.md`](docs/entrega.md) | Versions, limits and how to reproduce each result |
+
+The code and the documents are in Spanish. This was coursework for the Deep Learning for NLP module of my master's in computer engineering at the University of Valladolid.
