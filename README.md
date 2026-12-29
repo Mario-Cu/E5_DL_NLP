@@ -103,7 +103,7 @@ Each bar covers 13 cases, two of them run three times. The last version costs, o
 
 ## Where things are
 
-- [`asr_asistente/`](asr_asistente): the assistant: data rules, tools, verifier, MCP server and the three agents.
+- [`asr_asistente/`](asr_asistente): the assistant, with its data rules, tools, verifier, MCP server and the three agents.
 - [`evaluacion/`](evaluacion): the cases, frozen with a SHA-256, and the code that runs and scores them.
 - [`resultados/`](resultados): every run, with its trace. Folders starting with `integracion` use a simulated model and do not count.
 - [`resultados/trazas_comentadas.md`](resultados/trazas_comentadas.md): three runs explained step by step.
