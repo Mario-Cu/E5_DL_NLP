@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320" font-family="-apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" role="img">
+<title>Runs with the expected outcome out of 17, by version and framework</title>
+<text x="0" y="18" fill="#efefef" font-size="15" font-weight="600">Runs with the expected outcome, out of 17</text>
+<text x="356" y="46" fill="#efefef" font-size="13" font-weight="600">smolagents</text>
+<text x="524" y="46" fill="#efefef" font-size="13" font-weight="600">Pydantic AI</text>
+<text x="692" y="46" fill="#efefef" font-size="13" font-weight="600">Pydantic AI + MCP</text>
+<text x="0" y="80" fill="#efefef" font-size="13" font-weight="600">v1</text>
+<text x="0" y="97" fill="#a3a3a3" font-size="12" font-weight="400">First version</text>
+<rect x="356" y="73" width="116" height="16" fill="#262b33"/>
+<path d="M356 73h50.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-50.6z" fill="#1b64be"/>
+<text x="480" y="86" fill="#efefef" font-size="14" font-weight="400">8</text>
+<rect x="524" y="73" width="116" height="16" fill="#262b33"/>
+<path d="M524 73h16.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-16.5z" fill="#1b64be"/>
+<text x="648" y="86" fill="#efefef" font-size="14" font-weight="400">3</text>
+<rect x="692" y="73" width="116" height="16" fill="#262b33"/>
+<path d="M692 73h64.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-64.2z" fill="#1b64be"/>
+<text x="816" y="86" fill="#efefef" font-size="14" font-weight="400">10</text>
+<text x="0" y="130" fill="#efefef" font-size="13" font-weight="600">v2</text>
+<text x="0" y="147" fill="#a3a3a3" font-size="12" font-weight="400">Stricter answer format, tool arguments described</text>
+<rect x="356" y="123" width="116" height="16" fill="#262b33"/>
+<path d="M356 123h77.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-77.9z" fill="#1b64be"/>
+<text x="480" y="136" fill="#efefef" font-size="14" font-weight="400">12</text>
+<rect x="524" y="123" width="116" height="16" fill="#262b33"/>
+<path d="M524 123h16.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-16.5z" fill="#1b64be"/>
+<text x="648" y="136" fill="#efefef" font-size="14" font-weight="400">3</text>
+<rect x="692" y="123" width="116" height="16" fill="#262b33"/>
+<path d="M692 123h23.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-23.3z" fill="#1b64be"/>
+<text x="816" y="136" fill="#efefef" font-size="14" font-weight="400">4</text>
+<text x="0" y="180" fill="#efefef" font-size="13" font-weight="600">v2 + JSON as text</text>
+<text x="0" y="197" fill="#a3a3a3" font-size="12" font-weight="400">Model writes JSON instead of calling an output tool</text>
+<text x="356" y="186" fill="#a3a3a3" font-size="12" font-weight="400">not run</text>
+<rect x="524" y="173" width="116" height="16" fill="#262b33"/>
+<path d="M524 173h98.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-98.4z" fill="#1b64be"/>
+<text x="648" y="186" fill="#efefef" font-size="14" font-weight="400">15</text>
+<rect x="692" y="173" width="116" height="16" fill="#262b33"/>
+<path d="M692 173h98.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-98.4z" fill="#1b64be"/>
+<text x="816" y="186" fill="#efefef" font-size="14" font-weight="400">15</text>
+<text x="0" y="230" fill="#efefef" font-size="13" font-weight="600">v2 + verifier in the loop</text>
+<text x="0" y="247" fill="#a3a3a3" font-size="12" font-weight="400">Rejected answers go back to the model</text>
+<rect x="356" y="223" width="116" height="16" fill="#262b33"/>
+<path d="M356 223h77.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-77.9z" fill="#1b64be"/>
+<text x="480" y="236" fill="#efefef" font-size="14" font-weight="400">12</text>
+<rect x="524" y="223" width="116" height="16" fill="#262b33"/>
+<path d="M524 223h98.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-98.4z" fill="#1b64be"/>
+<text x="648" y="236" fill="#efefef" font-size="14" font-weight="400">15</text>
+<rect x="692" y="223" width="116" height="16" fill="#262b33"/>
+<path d="M692 223h98.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-98.4z" fill="#1b64be"/>
+<text x="816" y="236" fill="#efefef" font-size="14" font-weight="400">15</text>
+<text x="0" y="280" fill="#efefef" font-size="13" font-weight="600">v3</text>
+<text x="0" y="297" fill="#a3a3a3" font-size="12" font-weight="400">Every missing field reported at once</text>
+<rect x="356" y="273" width="116" height="16" fill="#262b33"/>
+<path d="M356 273h91.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-91.5z" fill="#519ced"/>
+<text x="480" y="286" fill="#efefef" font-size="14" font-weight="600">14</text>
+<rect x="524" y="273" width="116" height="16" fill="#262b33"/>
+<path d="M524 273h112.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-112.0z" fill="#519ced"/>
+<text x="648" y="286" fill="#efefef" font-size="14" font-weight="600">17</text>
+<rect x="692" y="273" width="116" height="16" fill="#262b33"/>
+<path d="M692 273h112.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-112.0z" fill="#519ced"/>
+<text x="816" y="286" fill="#efefef" font-size="14" font-weight="600">17</text>
+</svg>
